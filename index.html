@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>AI Study Hub</title>
+<link href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;600;700&family=Public+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#eef2ff;--surface:#fff;--ink:#1b2559;--mute:#4f5a8c;--line:#d3dbf6;--acc:#3b4fd8;--acc-ink:#fff;--soft:#e0e6ff;--warn:#b3360c;--hi:#ffd84d;--edge:#26329a;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#12163a;--surface:#1c2250;--ink:#eef0ff;--mute:#aab4e8;--line:#333c7a;--acc:#8fa0ff;--acc-ink:#0e1442;--soft:#262d68;--warn:#ffa070;--hi:#ffd84d;--edge:#4a5ad0;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#12163a;--surface:#1c2250;--ink:#eef0ff;--mute:#aab4e8;--line:#333c7a;--acc:#8fa0ff;--acc-ink:#0e1442;--soft:#262d68;--warn:#ffa070;--hi:#ffd84d;--edge:#4a5ad0;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:linear-gradient(color-mix(in srgb,var(--line) 55%,transparent) 1px,transparent 1px) 0 0/28px 28px,linear-gradient(90deg,color-mix(in srgb,var(--line) 55%,transparent) 1px,transparent 1px) 0 0/28px 28px,var(--bg);color:var(--ink);font:16px/1.55 "Public Sans",system-ui,sans-serif}
+h1,h2,h3{font-family:"Lexend","Public Sans",system-ui,sans-serif;line-height:1.1;margin:0 0 .5em;letter-spacing:-.02em}
+a{color:inherit}button,input,select,textarea{font:inherit;color:inherit}
+.wrap{max-width:1080px;margin:0 auto;padding:0 20px}
+nav.top{display:flex;align-items:center;gap:20px;padding:16px 0}
+.logo{font:700 1.2rem "Lexend";text-decoration:none}
+.sp{flex:1}
+.btn{background:var(--acc);color:var(--acc-ink);border:0;border-radius:12px;padding:10px 20px;font-weight:700;cursor:pointer;box-shadow:0 5px 0 var(--edge);margin-bottom:5px;transition:transform .08s,box-shadow .08s}.btn:active{transform:translateY(4px);box-shadow:0 1px 0 var(--edge)}.btn.ghost:active{box-shadow:0 1px 0 var(--line)}
+.btn.ghost{background:var(--surface);color:var(--ink);border:2px solid var(--line);box-shadow:0 5px 0 var(--line)}
+.btn.sm{padding:6px 12px;font-size:.9rem}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,a:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.link{background:none;border:0;cursor:pointer;padding:6px;text-decoration:none}
+.hero{padding:56px 0 40px;display:grid;grid-template-columns:1.1fr .9fr;gap:40px;align-items:center}
+.hero h1{font-size:clamp(2.6rem,7vw,4.6rem);font-weight:700}
+.hero p{color:var(--mute);font-size:1.15rem;max-width:46ch}
+.preview{background:var(--surface);border:2px solid var(--line);border-radius:16px;padding:20px}
+.bar{height:12px;background:var(--line);border-radius:999px;overflow:hidden}.bar i{display:block;height:100%;background:var(--acc)}
+.row{display:flex;gap:10px;align-items:center}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.card{background:var(--surface);border:2px solid var(--line);border-radius:16px;padding:22px;box-shadow:0 6px 0 var(--line),0 16px 28px rgba(30,40,120,.10);transition:transform .15s}.grid3 .card:hover{transform:translateY(-4px) rotateX(3deg)}
+.sec{padding:40px 0}
+.steps{padding-left:20px;max-width:60ch}.steps li{margin:8px 0}
+footer{border-top:1px solid var(--line);padding:24px 0;color:var(--mute);font-size:.9rem}
+footer .row{gap:18px;flex-wrap:wrap}
+.auth{max-width:420px;margin:40px auto}
+label{display:block;font-weight:500;margin:14px 0 4px;font-size:.92rem}
+input,select,textarea{width:100%;padding:10px 12px;border:2px solid var(--line);border-radius:10px;background:var(--surface)}
+textarea{min-height:110px;resize:vertical}
+.err{color:var(--warn);font-size:.9rem;min-height:1.3em;margin-top:8px}
+.app{display:grid;grid-template-columns:210px 1fr;min-height:100vh}
+aside{border-right:1px solid var(--line);padding:18px 12px;background:var(--surface)}
+aside .logo{display:block;margin:0 8px 18px}
+aside button.nav{display:block;width:100%;text-align:left;background:none;border:0;padding:10px 14px;border-radius:12px;cursor:pointer;color:var(--mute)}
+aside button.nav[aria-current="true"]{background:var(--acc);color:var(--acc-ink);font-weight:700;box-shadow:0 4px 0 var(--edge)}
+main{padding:26px;min-width:0}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:20px}
+.stat b{font:700 1.8rem "Lexend";display:block}
+.task{display:flex;gap:10px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}
+.task input{width:auto}.task.done span{text-decoration:line-through;color:var(--mute)}
+.task span{flex:1}
+.note{white-space:pre-wrap}
+.chat{display:flex;flex-direction:column;gap:10px;margin-bottom:12px;max-height:50vh;overflow:auto}
+.msg{padding:10px 16px;border-radius:20px;max-width:85%;white-space:pre-wrap}
+.msg.u{background:var(--acc);color:var(--acc-ink);align-self:flex-end}.msg.a{background:var(--surface);border:1px solid var(--line)}
+.tag{font-size:.8rem;color:var(--mute)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media(max-width:760px){.hero,.grid3,.two,.stats{grid-template-columns:1fr 1fr}.hero,.grid3,.two{grid-template-columns:1fr}
+.app{grid-template-columns:1fr}aside{display:flex;overflow-x:auto;border-right:0;border-bottom:1px solid var(--line);padding:8px}aside .logo{display:none}aside button.nav{width:auto;white-space:nowrap}main{padding:18px}}
+.scene{perspective:1100px;padding:20px}
+.tilt{position:relative;transform:rotateY(-18deg) rotateX(8deg);transform-style:preserve-3d;transition:transform .15s}
+.tilt .preview{box-shadow:-16px 20px 0 var(--soft),-28px 36px 40px rgba(20,30,110,.25)}
+.note3d{position:absolute;top:-24px;right:-14px;transform:translateZ(70px) rotate(4deg);background:var(--hi);color:#3b2f00;padding:12px 16px;font-weight:700;border-radius:4px;box-shadow:6px 10px 18px rgba(0,0,0,.25);z-index:2}
+.badge3d{position:absolute;bottom:-20px;left:-20px;transform:translateZ(100px);background:var(--acc);color:var(--acc-ink);width:66px;height:66px;border-radius:50%;display:grid;place-items:center;font:700 1.1rem "Lexend";box-shadow:0 6px 0 var(--edge),0 14px 20px rgba(0,0,0,.25);z-index:2}
+@media(prefers-reduced-motion:no-preference){.bar i{transition:width .4s}}
+</style></head><body>
+<div id="root"></div>
+<script src="app.js"></script></body></html>
