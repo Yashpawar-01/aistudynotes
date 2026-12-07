@@ -69,7 +69,7 @@ function authView(){const reg=S.view==='register';
 ${reg?'<label for="n">Full name</label><input id="n" required>':''}
 <label for="e">Email</label><input id="e" type="email" required autocomplete="email">
 <label for="p">Password${reg?' (8+ characters)':''}</label><input id="p" type="password" required minlength="${reg?8:1}">
-${reg?'<label for="p2">Confirm password</label><input id="p2" type="password" required><label for="st">Education stream</label><select id="st"><option>Diploma</option><option>Undergraduate</option><option>Postgraduate</option><option>Other</option></select>':''}
+${reg?'<label for="p2">Confirm password</label><input id="p2" type="password" required><label for="st">Education stream</label><select id="st"><option>Diploma</option><option>Undergraduate</option><option>Postgraduate</option><option>Other</option></select>'+regExtra():''}
 <div class="err" role="alert">${esc(S.err)}</div>
 <button class="btn" style="width:100%">${reg?'Create account':'Log in'}</button></form>
 <p class="tag" style="margin-top:14px">${reg?'Have an account? <button class="link" onclick="go(\'login\')">Log in</button>':'New here? <button class="link" onclick="go(\'register\')">Create an account</button>'}<br>Accounts are stored in this browser only.</p></div>`}
@@ -78,7 +78,7 @@ async function submitAuth(ev){ev.preventDefault();const reg=S.view==='register';
  const email=$('#e').value.trim().toLowerCase(),pw=await hash($('#p').value);
  if(reg){if($('#p').value!==$('#p2').value){S.err='Passwords don’t match.';return render(),false}
   if(DB.users.some(u=>u.email===email)){S.err='That email already has an account. Log in instead.';return render(),false}
-  DB.users.push({email,name:$('#n').value.trim(),pw,stream:$('#st').value});DB.session=email;save();S.err='';go('onboard');}
+  const yr=$('#yr').value,sm=$('#sm').value;DB.users.push({email,name:$('#n').value.trim(),pw,stream:$('#st').value,course:$('#co').value.trim(),yr,sm,year:'Year '+yr+', Semester '+sm});DB.session=email;save();S.err='';S.tab='materials';go('app');}
  else{const u=DB.users.find(u=>u.email===email&&u.pw===pw);if(!u){S.err='Email or password is incorrect.';return render(),false}
   DB.session=email;save();S.err='';S.tab='overview';go('app');}
  return false}
@@ -95,17 +95,17 @@ function go(v){S.view=v;S.err='';render()}
 function tab(t){S.tab=t;render()}
 
 function appView(){const u=me();if(!u){S.view='landing';return landing()}
- const tabs=[['overview','Overview'],['roadmaps','Roadmaps'],['notes','AI notes'],['chat','Study chat']];
+ const tabs=[['overview','Overview'],['materials','Course material'],['roadmaps','Roadmaps'],['notes','AI notes'],['chat','Study chat']];
  return `<div class="app"><aside><a class="logo" href="#" onclick="return false">🎓 AI Study Hub</a>
 ${tabs.map(([k,l])=>`<button class="nav" aria-current="${S.tab===k}" onclick="tab('${k}')">${l}</button>`).join('')}
-<button class="nav" onclick="logout()">Log out</button></aside><main>${({overview,roadmaps,notes,chat})[S.tab]()}</main></div>`}
+<button class="nav" onclick="logout()">Log out</button></aside><main>${({overview,materials,roadmaps,notes,chat})[S.tab]()}</main></div>`}
 function prog(){const t=D().roadmaps.flatMap(r=>r.tasks);return{all:t.length,done:t.filter(x=>x.done).length}}
 function overview(){const u=me(),d=D(),p=prog(),today=new Date().toISOString().slice(0,10);
  const due=d.roadmaps.flatMap(r=>r.tasks.map(t=>({...t,s:r.subject}))).filter(t=>!t.done&&t.due<=today).slice(0,6);
  return `<h2>Hi, ${esc(u.name.split(' ')[0])} 👋</h2><p class="tag">${esc(u.course||u.stream)} · ${esc(u.year||'')}</p>
 <div class="stats"><div class="card stat"><b>${(()=>{const n=d.roadmaps.map(r=>r.date).filter(x=>x>=today).sort()[0];return n?Math.ceil((Date.parse(n)-Date.parse(today))/864e5):'–'})()}</b>Days to exam</div><div class="card stat"><b>${p.done}/${p.all}</b>Tasks done</div><div class="card stat"><b>${p.all?Math.round(p.done/p.all*100):0}%</b>Progress</div><div class="card stat"><b>${d.notes.length}</b>Saved notes</div></div>
 <div class="card"><h3>Due today or overdue</h3>${due.length?due.map(t=>`<div class="task"><span>${esc(t.t)} <span class="tag">${esc(t.s)}</span></span></div>`).join(''):'<p class="tag">Nothing due, you’re caught up. Create a roadmap to get daily tasks.</p>'}</div>
-<div class="row" style="margin-top:16px"><button class="btn" onclick="tab('roadmaps')">Create roadmap</button><button class="btn ghost" onclick="tab('notes')">Generate notes</button><button class="btn ghost" onclick="tab('chat')">Ask a question</button></div>`}
+<div class="row" style="margin-top:16px"><button class="btn" onclick="tab('roadmaps')">Create roadmap</button><button class="btn ghost" onclick="tab('notes')">Generate notes</button><button class="btn ghost" onclick="tab('chat')">Ask a question</button><button class="btn ghost" onclick="tab('materials')">Course material</button></div>`}
 function roadmaps(){const d=D();const r=d.roadmaps[S.rm];
  return `<h2>Roadmaps</h2><div class="card"><form onsubmit="return addRm(event)"><div class="two"><div><label for="s">Subject</label><input id="s" required></div><div><label for="dt">Target date</label><input id="dt" type="date" required></div></div>
 <label for="tp">Topics (one per line or comma separated)</label><textarea id="tp" required></textarea>
@@ -177,5 +177,28 @@ async function ask(ev){ev.preventDefault();const q=$('#q').value.trim();if(!q||S
  catch(e){reply=chatReply(q,d.notes);note='\n\n(Gemini unavailable: '+e.message+')'}
  d.chat.push({r:'a',c:reply+note});S.busy=false;save();render();return false}
 function chatToNote(i){const d=D();d.notes.unshift({title:(d.chat[i-1]?d.chat[i-1].c:'Chat answer').slice(0,60),body:d.chat[i].c});save();tab('notes')}
+const COURSES=['B.Tech Computer Engineering','B.Tech Information Technology','B.Tech Mechanical Engineering','B.Tech Civil Engineering','B.Tech Electrical Engineering','B.Tech Electronics & Telecommunication','BCA','MCA','B.Sc Computer Science','B.Com','BBA','MBA','Diploma in Engineering'];
+const optN=(n,p,sel)=>Array.from({length:n},(_,i)=>`<option value="${i+1}"${String(sel)===String(i+1)?' selected':''}>${p} ${i+1}</option>`).join('');
+function regExtra(){return `<label for="co">Course</label><input id="co" list="cl" required placeholder="B.Tech Computer Engineering"><datalist id="cl">${COURSES.map(c=>`<option value="${c}">`).join('')}</datalist><div class="two"><div><label for="yr">Year</label><select id="yr">${optN(5,'Year')}</select></div><div><label for="sm">Semester</label><select id="sm">${optN(10,'Semester')}</select></div></div>`}
+const q=encodeURIComponent;
+function links(sub,course){const k=q(sub+' '+course);return [['Video lectures','https://www.youtube.com/results?search_query='+k+'+lecture'],['Notes (PDF)','https://www.google.com/search?q='+k+'+notes+filetype%3Apdf'],['Previous papers','https://www.google.com/search?q='+k+'+previous+year+question+papers'],['NPTEL','https://www.google.com/search?q='+q(sub)+'+NPTEL']]}
+function materials(){const u=me(),m=D().mat;
+ return `<h2>Course material</h2><div class="card"><form onsubmit="return findMat(event)"><label for="mc">Course</label><input id="mc" list="cl" required value="${esc(u.course||'')}"><datalist id="cl">${COURSES.map(c=>`<option value="${c}">`).join('')}</datalist>
+<div class="two"><div><label for="my">Year</label><select id="my">${optN(5,'Year',u.yr||1)}</select></div><div><label for="ms">Semester</label><select id="ms">${optN(10,'Semester',u.sm||1)}</select></div></div>
+<label for="mu">University (optional, gives a closer syllabus)</label><input id="mu" value="${esc(u.uni||'')}">
+<button class="btn" style="margin-top:14px" ${S.busy?'disabled':''}>${S.busy?'Searching…':'Find my material'}</button>
+<p class="tag">Gemini searches the web for your semester’s subjects. Always check the result against your official syllabus.</p><div class="err" role="alert">${esc(S.err)}</div></form></div>
+${m?`<h3 style="margin-top:24px">${esc(m.for)}</h3>${m.note?`<p class="tag">${esc(m.note)}</p>`:''}
+${m.subjects.map(s=>`<div class="card" style="margin-bottom:16px"><h3>${esc(s.name)}</h3>
+<div>${s.topics.map(t=>`<span class="chip">${esc(t)}</span>`).join('')}</div>
+${s.books.length?`<p class="tag"><b>Books and courses:</b> ${s.books.map(esc).join(' · ')}</p>`:''}
+<div>${links(s.name,u.course||'').map(([l,h])=>`<a class="res" href="${h}" target="_blank" rel="noopener">${l} ↗</a>`).join('')}</div></div>`).join('')}
+${m.sources&&m.sources.length?`<p class="tag"><b>Sources Google Search used:</b> ${m.sources.map(x=>`<a href="${esc(x.uri)}" target="_blank" rel="noopener">${esc(x.title)}</a>`).join(' · ')}</p>`:''}`:'<p class="tag" style="margin-top:16px">Pick your course, year and semester, then press the button.</p>'}`}
+async function findMat(ev){ev.preventDefault();const u=me();u.course=$('#mc').value.trim();u.yr=$('#my').value;u.sm=$('#ms').value;u.uni=$('#mu').value.trim();u.year='Year '+u.yr+', Semester '+u.sm;
+ S.busy=true;S.err='';save();render();
+ try{const r=await fetch('/api/materials',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({course:u.course,year:u.yr,sem:u.sm,university:u.uni})});const j=await r.json();if(!r.ok)throw new Error(j.error||'Request failed');D().mat={...j,for:u.course+' · '+u.year}}
+ catch(e){S.err='Could not fetch material: '+e.message}
+ S.busy=false;save();render();return false}
+
 document.addEventListener('mousemove',e=>{const sc=e.target.closest&&e.target.closest('#scene');if(!sc||matchMedia('(prefers-reduced-motion:reduce)').matches)return;const r=sc.getBoundingClientRect(),x=(e.clientX-r.left)/r.width-.5,y=(e.clientY-r.top)/r.height-.5;sc.firstChild.style.transform='rotateY('+(-18+x*16)+'deg) rotateX('+(8-y*12)+'deg)'});
 render();
